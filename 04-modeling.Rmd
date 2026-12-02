@@ -2,7 +2,7 @@
 
 ## Libraries 
 
-```{r}
+```{r, include=FALSE}
 # Libraries to install
 # List of packages to check/install
 packages <- c("data.table", "tidyverse", "rjags", "MCMCvis", "ggExtra")
@@ -21,10 +21,10 @@ install_if_missing = function(pkg) {
 lapply(packages, install_if_missing)
 
 
-# devtools::install_github("irap93/Bayesdemo") # Uncomment out this line install for data 
+# pak::pak("irap93/qthink")  # Uncomment out this line install for data 
 
 # Libraries
-library(Bayesdemo)
+library(qthink)
 library(data.table)
 library(tidyverse)
 library(rjags)
@@ -79,7 +79,7 @@ hist(heifer$Day56_Residual, main = 'Residual Feed Intake', xlab = 'RFI', ylab = 
 ### Heifer data  
 ```{r heiferdata}
 names(heifer)
-ggplot(heifer, aes(x=cvDMI, y=Day56_ADG))+
+ggplot(heifer, aes(x=sdDMI, y=Day56_Residual))+
   geom_point()+
   geom_smooth(method = 'lm')
 ```
@@ -91,8 +91,8 @@ Next we need to define the Jags model to find the conjugated distribution
 # Data list ----
 # Data
 data_list <- list(
-  x = heifer$cvDMI,  # Example predictor values
-  y = heifer$Day56_ADG, # Example response values
+  x = heifer$sdDMI,  # Example predictor values
+  y = heifer$Day56_Residual, # Example response values
   N = nrow(heifer)     # Number of observations
 )
 ## Jags model ----
@@ -105,9 +105,9 @@ model {
   }
   
   # Priors
-  beta0 ~ dunif(-10, 10)
-  beta1 ~ dunif(-1, 1)
-  sigma ~ dunif(0, 100)
+  beta0 ~ dnorm(-0.55, 4.46)
+  beta1 ~ dnorm(0.24, 1.79)
+  sigma ~ dnorm(0, 17.62)
   tau <- 1 / (sigma * sigma)
 }
 "
@@ -161,9 +161,11 @@ Prior Plots
 ## Plots
 # Prior plots ------
 iter = 5000
-priors = data.table(b0 = runif(iter,-10, 10),
-                    b1 = runif(iter,-1, 1),
-                    sigma = runif(iter, 0,100))
+priors = data.table(
+  beta0 = rnorm(iter,-0.55, 4.46),
+  beta1 = rnorm(iter,0.24, 1.79),
+  sigma = runif(iter,0, 17.62))
+
 # priors
 class(samples)
 
@@ -173,11 +175,11 @@ summary(lm(data_list$y ~ data_list$x))
 Posterior Plots
 ```{r}
 ## Beta 0 ----
-observed = rnorm(iter, 1.01, 0.20)
+observed = rnorm(iter, 0.73, 0.34*sqrt(77))
 beta0 = MCMCchains(samples, params = c("beta0"))
 length(beta0)
 
-plot(density(priors$b0), xlim = c(-.03, 3), ylim = c(0,3), col = 'green', main = 'Beta 0')
+plot(density(priors$beta0), ylim = c(0,1.5), col = 'green', main = 'Beta 0')
 lines(density(beta0), col = 'blue')
 lines(density(observed), col = 'red')
 
@@ -185,14 +187,10 @@ legend("topright", legend = c("Posterior", "Observed", "Prior"),
        col = c("blue", "red", "green"), lwd = 2, lty = c(1, 2, 3))
 
 # Beta 1 ----
-uCV = mean(heifer$cvDMI)
-sdCV = sd(heifer$cvDMI)
-oCV = rnorm(iter, -0.211, 0.53)
-
 beta1 = MCMCchains(samples, params = c("beta1"))
-plot(density(priors$b1), xlim = c(-2, 3), ylim = c(0,1.5), col = 'green', main = 'Beta 1')
+plot(density(priors$beta1), xlim = c(-2, 3), ylim = c(0,4), col = 'green', main = 'Beta 1')
 lines(density(beta1), col = 'blue')
-lines(density(oCV), col = 'red')
+lines(density(rnorm(iter,-0.29, 0.13*sqrt(77))), col = 'red')
 
 legend("topright", legend = c("Posterior", "Observed", "Prior"), 
        col = c("blue", "red", "green"), lwd = 2, lty = c(1, 2, 3))
@@ -215,8 +213,6 @@ data_list <- list(
 ```
 
 ### Jags model 2
-
-Eff
 
 ```{r}
 names(heifer)
@@ -272,9 +268,6 @@ samples <- coda.samples(
 
 # Summarize results
 # summary(samples)
-
-# Optional: Plot posterior distributions
-plot(samples)
 ```
 
 

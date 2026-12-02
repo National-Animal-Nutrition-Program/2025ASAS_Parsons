@@ -20,7 +20,7 @@ Before installing rjags, we have to install Jags for it to interface with. Refer
 
 ## Install these packages
 
-```{r}
+```{r message=FALSE, warning=FALSE}
 # Libraries to install
 # List of packages to check/install
 packages <- c("data.table", "tidyverse", "rjags", "MCMCvis", "ggExtra")
@@ -39,10 +39,10 @@ install_if_missing = function(pkg) {
 lapply(packages, install_if_missing)
 
 
-# devtools::install_github("irap93/Bayesdemo") # Uncomment out this line install for data 
+# pak::pak("irap93/qthink") # Uncomment out this line install for data 
 
 # Libraries
-library(Bayesdemo)
+library(qthink)
 library(data.table)
 library(tidyverse)
 library(rjags)

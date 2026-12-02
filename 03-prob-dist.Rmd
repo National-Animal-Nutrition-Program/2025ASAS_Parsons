@@ -24,7 +24,7 @@ knitr::include_graphics('figures/03-ChainProbability.png')
 ## Establishing inference
 Establishing inference involves understanding how the state of our ecological system changes over time, between individuals, or across space. Our results rely upon observations drawn from the system, because the system (total space) is to large to observe in totality [@hobbsBayesianModelsStatistical2015]. Thus, we have three sources of variation which may be driving our collected data.
 
-```{r linkprob}
+```{r linkprob, message=FALSE,warning=FALSE}
 # Linked probability functions ----
 
 par(mfrow = c(1,3))
@@ -56,7 +56,7 @@ abline(v = mean(y), col = 'blue')
 
 First is the process model, or a deterministic function which represents some *theoretical* state of the system based upon our current conceptual understanding. The process model can come from our own understanding or observation of the system, pilot data, or previous studies. The process model should include our prediction of how the system functions, including any natural or imposed effects from treatments on the system. The process function is represented by $$g(\Theta_p, x)$$. An example of a process model might be a linear growth function $$f(x) = mx + b$$ where fixed values of *m* and *b* get mapped as a single function of our variable of interest. 
 
-```{r processmod}
+```{r processmod, message=FALSE,warning=FALSE}
 x = seq(1,12, 1) # Independent X parameter placed on the X axis
 b0 = 1 # Specify the Y intercept
 b1 = 3 # Specify the B1 coefficient i.e. the slope
@@ -76,7 +76,7 @@ summary(lm(y~x))
 ### Sampling model  
 The sampling model accounts for the precision in observational methods of the systems true state. Uncertainty arises as our observations most definitely do not represent the system's true state. We can estimate this stoichastistically using the expression $$[u_i|z,\sigma_s^2]$$ which assumes we can collect many observed instances of the true system state without bias, and *z* will arise to represent approximately the true state of the system for that variable. This can be added to our above process model by modeling the variance of the sampling method of our observed values, *Y*. 
 
-```{r sampmod}
+```{r sampmod,message=FALSE,warning=FALSE}
 n = length(y) # Number of random values to generate
 u = 3 # approximate mean of the variation of the systems sampling values
 sigma = 5 # Standard deviation of the systems sampling values
@@ -98,10 +98,10 @@ The observation model is similar to the sampling model sketched out previously, 
 ## Reading density distributions
 
 ```{r}
-# devtools::install_github("irap93/Bayesdemo") # Uncomment out this line install for data 
+# pak::pak("irap93/qthink") # Uncomment out this line install for data
 
 # Libraries
-library(Bayesdemo)
+library(qthink)
 
 # Data
 data("heifer")
@@ -171,7 +171,6 @@ cat("Data: Sample mean = ", round(sample_mean, 3), ", n = ", n, ", known sd = ",
 cat("Posterior: Normal(mean = ", round(posterior_mean, 3), ", sd = ", round(posterior_sd, 3), ")\n")
 cat("Posterior Variance: ", round(posterior_variance, 3), "\n")
 
-
 ```
 
 
@@ -225,11 +224,12 @@ gibbs_sampler <- function(n_samples, mu_fi, mu_adg, sigma_fi, sigma_adg, rho) {
 
   return(samples)
 }
-samples
 
 # Run the Gibbs sampler
 n_samples <- 10000
 samples <- gibbs_sampler(n_samples, mu_fi, mu_adg, sigma_fi, sigma_adg, rho)
+
+samples[1:10] # Show the first 10 samples
 
 plot(1:nrow(samples), samples[,1], type = 'l', col = 'blue', main = 'Feed Intake')
 plot(1:nrow(samples), samples[,2], type = 'l', col = 'blue', main = 'ADG')
